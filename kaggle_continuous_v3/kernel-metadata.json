@@ -1,0 +1,13 @@
+{
+  "id": "ramanip/signmamba-asl-phase-1c-mmm-joint-t5base",
+  "title": "SignMamba ASL Phase 1C MMM Joint T5base",
+  "code_file": "train_phase1c_mmm_joint.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_gpu": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignMamba-ASL | Real-Time ASL Recognition & Continuous Translation Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080d16;
+            --surface: #111827;
+            --surface-2: #0f172a;
+            --border: #1e293b;
+            --cyan: #38bdf8;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --violet: #a78bfa;
+            --rose: #fb7185;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 12% 0%, rgba(56,189,248,0.08), transparent 45%),
+                        radial-gradient(circle at 90% 10%, rgba(16,185,129,0.08), transparent 40%),
+                        var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background: rgba(17, 24, 39, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 1.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 0.75rem; }
+        .logo {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: linear-gradient(135deg, var(--cyan), var(--emerald));
+            display: grid; place-items: center; font-weight: 800; color: #04101d;
+        }
+        .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+        .brand .sub { font-size: 0.72rem; color: var(--cyan); font-family: 'JetBrains Mono', monospace; }
+        .mode-tabs {
+            display: flex; gap: 0.4rem; background: var(--surface-2); padding: 0.3rem;
+            border-radius: 12px; border: 1px solid var(--border);
+        }
+        .mode-btn {
+            border: none; background: transparent; color: var(--muted); cursor: pointer;
+            padding: 0.45rem 0.9rem; border-radius: 9px; font-weight: 600; font-size: 0.82rem;
+            transition: all 0.15s ease;
+        }
+        .mode-btn.active {
+            background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(16,185,129,0.22));
+            color: var(--text); border: 1px solid rgba(56,189,248,0.45);
+        }
+        .telemetry-pills { display: flex; gap: 0.6rem; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; }
+        .pill {
+            background: var(--surface-2); border: 1px solid var(--border); padding: 0.35rem 0.75rem;
+            border-radius: 999px; display: flex; align-items: center; gap: 0.4rem;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+        main {
+            flex: 1; max-width: 1580px; width: 100%; margin: 0 auto; padding: 1.25rem 1.75rem;
+            display: grid; grid-template-columns: 1.15fr 460px; gap: 1.25rem;
+        }
+        @media (max-width: 1080px) { main { grid-template-columns: 1fr; } }
+        .card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+            padding: 1.1rem; display: flex; flex-direction: column; gap: 0.85rem;
+        }
+        .video-box {
+            position: relative; background: #000; border-radius: 14px; overflow: hidden;
+            border: 1px solid var(--border); aspect-ratio: 4 / 3; max-height: 490px;
+            display: grid; place-items: center;
+        }
+        .video-box img { width: 100%; height: 100%; object-fit: cover; }
+        .hud-overlay {
+            position: absolute; top: 0.75rem; left: 0.75rem; right: 0.75rem;
+            display: flex; justify-content: space-between; pointer-events: none;
+        }
+        .hud-tag {
+            background: rgba(8, 13, 22, 0.78); backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.12); padding: 0.35rem 0.7rem;
+            border-radius: 999px; font-size: 0.74rem; font-family: 'JetBrains Mono', monospace;
+        }
+        .output-banner {
+            background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(17,24,39,0.95));
+            border: 1px solid rgba(56,189,248,0.28); border-radius: 14px; padding: 1rem 1.15rem;
+        }
+        .label-xs {
+            font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
+            color: var(--muted); font-family: 'JetBrains Mono', monospace;
+        }
+        .english-out {
+            font-size: 1.45rem; font-weight: 700; line-height: 1.3; margin-top: 0.35rem; color: #fff;
+        }
+        .meta-row {
+            display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; align-items: center;
+        }
+        .chip {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+            background: rgba(56,189,248,0.12); color: var(--cyan); border: 1px solid rgba(56,189,248,0.3);
+            padding: 0.2rem 0.55rem; border-radius: 999px;
+        }
+        .chip.emerald { background: rgba(16,185,129,0.12); color: var(--emerald); border-color: rgba(16,185,129,0.3); }
+        .chip.violet { background: rgba(167,139,250,0.12); color: var(--violet); border-color: rgba(167,139,250,0.3); }
+        .chip.amber { background: rgba(245,158,11,0.12); color: var(--amber); border-color: rgba(245,158,11,0.3); }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        button.btn, a.btn {
+            background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+            padding: 0.5rem 0.85rem; border-radius: 10px; font-weight: 600; font-size: 0.8rem;
+            cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;
+        }
+        button.btn:hover, a.btn:hover { border-color: var(--cyan); }
+        button.btn.primary {
+            background: linear-gradient(135deg, #0284c7, #059669); border-color: transparent;
+        }
+        input[type="text"], select, input[type="file"] {
+            background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+            border-radius: 9px; padding: 0.48rem 0.7rem; font-size: 0.82rem; width: 100%;
+        }
+        .prob-bar {
+            display: grid; grid-template-columns: 110px 1fr 48px; gap: 0.5rem; align-items: center;
+            font-size: 0.75rem; font-family: 'JetBrains Mono', monospace;
+        }
+        .track { background: var(--surface-2); height: 7px; border-radius: 999px; overflow: hidden; }
+        .fill { background: linear-gradient(90deg, var(--cyan), var(--emerald)); height: 100%; }
+        .transcript-list {
+            max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.45rem;
+        }
+        .tx-item {
+            background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+            padding: 0.55rem 0.75rem; font-size: 0.82rem;
+        }
+        .tx-item .top { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+        .custom-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .custom-tag {
+            background: rgba(167,139,250,0.14); border: 1px solid rgba(167,139,250,0.35);
+            padding: 0.25rem 0.55rem; border-radius: 999px; font-size: 0.74rem; display: flex; align-items: center; gap: 0.35rem;
+        }
+        .custom-tag button { background: none; border: none; color: var(--rose); cursor: pointer; font-weight: 700; }
+        .engine-grid { display: grid; grid-template-columns: 1fr; gap: 0.45rem; font-size: 0.74rem; font-family: 'JetBrains Mono', monospace; color: var(--muted); }
+        .engine-row { display: flex; justify-content: space-between; background: var(--surface-2); padding: 0.45rem 0.65rem; border-radius: 8px; border: 1px solid var(--border); }
+        .practice-grid { display: grid; grid-template-columns: 1fr 240px; gap: 0.9rem; align-items: start; }
+        @media (max-width: 780px) { .practice-grid { grid-template-columns: 1fr; } }
+        .ref-video-box { background: #000; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; display: grid; place-items: center; }
+        .ref-video-box.highlight-ref { border-color: var(--rose); box-shadow: 0 0 0 2px rgba(251,113,133,0.35); }
+        .ref-video-box video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+        .practice-banner { border-radius: 11px; padding: 0.75rem 0.9rem; font-size: 0.82rem; border: 1px solid var(--border); background: var(--surface-2); }
+        .practice-banner.pass { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.12); }
+        .practice-banner.fail { border-color: rgba(251,113,133,0.55); background: rgba(251,113,133,0.12); }
+        .catalog-list { max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.32rem; }
+        .cat-row {
+            display: grid; grid-template-columns: 1fr auto auto auto; gap: 0.45rem; align-items: center;
+            background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+            padding: 0.42rem 0.65rem; font-size: 0.76rem; cursor: pointer;
+        }
+        .cat-row:hover { border-color: var(--cyan); }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .cat-row .mono { font-size: 0.7rem; color: var(--muted); }
+        button.btn.emerald { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.45); color: var(--emerald); }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <div class="logo">SM</div>
+        <div>
+            <h1>SignMamba-ASL Studio</h1>
+            <div class="sub">Continuous ASL + 250-Sign GISLR + 26-Letter Fingerspelling</div>
+        </div>
+    </div>
+
+    <div class="mode-tabs">
+        <button class="mode-btn" id="btn-mode-continuous" onclick="switchMode('continuous')">Continuous ASL</button>
+        <button class="mode-btn active" id="btn-mode-isolated" onclick="switchMode('isolated')">250-Sign + Few-Shot</button>
+        <button class="mode-btn" id="btn-mode-wide_2731" onclick="switchMode('wide_2731')">2,731-Word ST-GCN</button>
+        <button class="mode-btn" id="btn-mode-fingerspell" onclick="switchMode('fingerspell')">Fingerspelling (A-Z)</button>
+    </div>
+
+    <div class="telemetry-pills">
+        <div class="pill"><span class="dot" id="cam-dot"></span><span id="cam-status">CAMERA</span></div>
+        <div class="pill" id="fps-pill">0 FPS</div>
+        <div class="pill" id="lat-pill">0 ms</div>
+        <button class="btn" id="tts-btn" onclick="toggleTTS()">🔊 TTS: ON</button>
+    </div>
+</header>
+
+<main>
+    <div class="card">
+        <div class="video-box">
+            <img src="/video_feed" alt="Live SignMamba-ASL Stream">
+            <div class="hud-overlay">
+                <div class="hud-tag" id="hud-hands">NO HANDS</div>
+                <div class="hud-tag" id="hud-mood">MOOD: STATEMENT</div>
+            </div>
+        </div>
+
+        <div class="output-banner">
+            <div class="label-xs">Live English Translation</div>
+            <div class="english-out" id="english-out">Waiting for ASL signing...</div>
+            <div class="meta-row">
+                <span class="chip" id="gloss-chip">GLOSS: STANDBY</span>
+                <span class="chip emerald" id="conf-chip">CONF: 0%</span>
+                <span class="chip violet" id="source-chip">SRC: standby</span>
+                <span class="chip amber" id="utt-chip" style="display:none;">FRAMES: 0</span>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn primary" onclick="finalizeSentence()">✓ Commit Utterance</button>
+            <button class="btn" onclick="resetSession()">↺ Reset Session</button>
+            <button class="btn" onclick="reloadModels()">⟳ Hot-Reload Checkpoints</button>
+            <a class="btn" href="/export_transcript?format=txt" download="asl_transcript.txt">⬇ Export TXT</a>
+            <a class="btn" href="/export_transcript?format=json" download="asl_transcript.json">⬇ Export JSON</a>
+        </div>
+
+        <div id="fingerspell-bar" style="display:none; background: var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:0.75rem;">
+            <div class="label-xs">Fingerspelling Buffer</div>
+            <div style="font-size:1.35rem; font-family:'JetBrains Mono',monospace; font-weight:700; margin:0.35rem 0;" id="fs-word">_</div>
+            <div class="btn-row">
+                <button class="btn" onclick="fsAction('space')">Space</button>
+                <button class="btn" onclick="fsAction('backspace')">⌫ Backspace</button>
+                <button class="btn" onclick="fsAction('clear')">Clear Word</button>
+                <button class="btn primary" onclick="fsAction('commit')">Commit to Transcript</button>
+            </div>
+        </div>
+
+        <div class="card" style="background:var(--surface-2); padding:0.95rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div class="label-xs">🎯 Guided Sign Practice, Accuracy Calibration & Reference Video</div>
+                <div class="meta-row" style="margin-top:0;">
+                    <span class="chip" id="prac-gislr-chip">GISLR: 377</span>
+                    <span class="chip emerald" id="prac-wlasl-chip">WLASL REF: 11</span>
+                    <span class="chip violet" id="prac-mine-chip">MY TAKES: 0</span>
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr auto auto; gap:0.5rem; align-items:center;">
+                <input type="text" id="prac-sign-input" value="apple" list="gislr-datalist" placeholder="Type sign (e.g. apple, water, book, hello, A)" onchange="selectPracticeSign(this.value)">
+                <datalist id="gislr-datalist"></datalist>
+                <button class="btn primary" id="btn-prac-start" onclick="startPractice()">🎯 Practice & Check (2.2s)</button>
+                <button class="btn" onclick="selectPracticeSign(document.getElementById('prac-sign-input').value)">Load Ref</button>
+            </div>
+            <div class="practice-grid">
+                <div style="display:flex; flex-direction:column; gap:0.55rem;">
+                    <div id="prac-progress-wrap" style="display:none;">
+                        <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-family:'JetBrains Mono',monospace; margin-bottom:0.25rem;">
+                            <span id="prac-progress-label">Recording sign...</span>
+                            <span id="prac-progress-pct">0%</span>
+                        </div>
+                        <div class="track"><div class="fill" id="prac-progress-fill" style="width:0%"></div></div>
+                    </div>
+                    <div class="practice-banner" id="prac-result-box">
+                        Pick a sign (e.g. <b>apple</b>), watch the reference video on the right, then click <b>Practice & Check</b>. If missed, the reference video highlights so you can compare & retry immediately.
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn emerald" id="btn-save-take" onclick="calibrateLastPractice()" style="display:none;">+ Save My Take (Boost Accuracy)</button>
+                        <button class="btn" onclick="calibrateFromRef()">⚡ Auto-Calibrate from Ref Clips (3)</button>
+                        <button class="btn" onclick="compareRefClip()">⚖ Compare SignMamba vs ST-GCN</button>
+                        <button class="btn" id="btn-retry-prac" onclick="startPractice()" style="display:none;">↻ Watch Ref & Try Again</button>
+                    </div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:0.45rem;">
+                    <div class="ref-video-box" id="ref-video-box">
+                        <video id="ref-video-player" controls autoplay loop muted playsinline></video>
+                        <div id="ref-video-empty" style="display:none; color:var(--muted); font-size:0.76rem; text-align:center; padding:0.75rem;">No WLASL video clip for this gloss.</div>
+                    </div>
+                    <div style="display:flex; gap:0.35rem; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+                        <select id="ref-clip-select" onchange="playRefClip(this.value)" style="width:auto; flex:1; font-size:0.74rem; padding:0.3rem 0.5rem;"></select>
+                        <button class="btn" onclick="setRefSpeed(0.5)" style="padding:0.3rem 0.5rem; font-size:0.72rem;">0.5x</button>
+                        <button class="btn" onclick="setRefSpeed(1.0)" style="padding:0.3rem 0.5rem; font-size:0.72rem;">1.0x</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="background:var(--surface-2); padding:0.85rem;">
+            <div class="label-xs">Video Clip Analyzer & Head-to-Head Model Comparison</div>
+            <div style="display:grid; grid-template-columns: 1fr 135px auto auto; gap:0.45rem; align-items:center;">
+                <input type="file" id="video-file" accept="video/*">
+                <select id="video-mode">
+                    <option value="continuous">Continuous ASL</option>
+                    <option value="isolated">Isolated 250</option>
+                    <option value="wide_2731">Wide 2,731 ST-GCN</option>
+                    <option value="fingerspell">Fingerspelling</option>
+                </select>
+                <button class="btn primary" onclick="analyzeVideo()">Analyze Clip</button>
+                <button class="btn" onclick="compareUploadedVideo()">⚖ Compare</button>
+            </div>
+            <pre id="video-result" style="display:none; font-family:'JetBrains Mono',monospace; font-size:0.73rem; color:var(--cyan); background:#060a12; padding:0.7rem; border-radius:9px; overflow-x:auto; max-height:220px;"></pre>
+        </div>
+
+        <div class="card" style="background:var(--surface-2); padding:0.95rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <div class="label-xs">📊 Project Review Results & Empirical Ablation Benchmarks</div>
+                <button class="btn" onclick="loadBenchmarks()" style="padding:0.25rem 0.55rem; font-size:0.72rem;">Refresh</button>
+            </div>
+            <div id="benchmark-table" style="overflow-x:auto;"></div>
+        </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:1.1rem;">
+        <div class="card">
+            <div class="label-xs">Top Candidates / Semantic Bag</div>
+            <div id="topk-list" style="display:flex; flex-direction:column; gap:0.45rem;">
+                <div style="color:var(--muted); font-size:0.8rem;">Perform a sign to inspect confidence scores.</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="label-xs">Zero-GPU Few-Shot Custom ASL Sign Enrollment</div>
+            <div style="display:flex; gap:0.5rem;">
+                <input type="text" id="enroll-label" placeholder="Enter sign name (e.g. COFFEE, MY_NAME)">
+                <button class="btn primary" onclick="enrollSign()">+ Enroll Live</button>
+            </div>
+            <div class="custom-list" id="custom-signs"></div>
+        </div>
+
+        <div class="card">
+            <div class="label-xs">Conversation Transcript</div>
+            <div class="transcript-list" id="transcript-list">
+                <div style="color:var(--muted); font-size:0.8rem;">Committed sentences appear here.</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <div class="label-xs">📚 Sign Catalog & Sample Counts</div>
+                <span class="mono" id="cat-totals" style="font-size:0.68rem; color:var(--cyan);">Loading...</span>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr auto; gap:0.45rem; align-items:center;">
+                <input type="text" id="cat-search" placeholder="Search sign (e.g. apple, water, dog)..." oninput="loadCatalog()">
+                <label style="font-size:0.73rem; color:var(--muted); display:flex; align-items:center; gap:0.3rem; white-space:nowrap;">
+                    <input type="checkbox" id="cat-only-gislr" checked onchange="loadCatalog()"> 250 GISLR
+                </label>
+            </div>
+            <div class="catalog-list" id="catalog-list"></div>
+        </div>
+
+        <div class="card">
+            <div class="label-xs">Loaded ASL Engines</div>
+            <div class="engine-grid" id="engine-grid"></div>
+        </div>
+    </div>
+</main>
+
+<script>
+let ttsEnabled = true;
+let lastSpoken = "";
+let currentMode = "isolated";
+
+function toggleTTS() {
+    ttsEnabled = !ttsEnabled;
+    document.getElementById("tts-btn").textContent = ttsEnabled ? "🔊 TTS: ON" : "🔇 TTS: OFF";
+}
+
+function speakEnglish(text) {
+    if (!ttsEnabled || !text || text.startsWith("Waiting for")) return;
+    if (text === lastSpoken) return;
+    lastSpoken = text;
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 1.02;
+        window.speechSynthesis.speak(u);
+    }
+}
+
+async function switchMode(mode) {
+    const r = await fetch("/mode", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({mode})
+    });
+    const d = await r.json();
+    if (d.status === "success") {
+        currentMode = d.mode;
+        updateModeButtons();
+    }
+}
+
+function updateModeButtons() {
+    ["continuous", "isolated", "wide_2731", "fingerspell"].forEach(m => {
+        const el = document.getElementById(`btn-mode-${m}`);
+        if (el) el.classList.toggle("active", m === currentMode);
+    });
+    document.getElementById("fingerspell-bar").style.display = currentMode === "fingerspell" ? "block" : "none";
+    document.getElementById("utt-chip").style.display = currentMode === "continuous" ? "inline-flex" : "none";
+}
+
+async function finalizeSentence() {
+    await fetch("/finalize_sentence", {method: "POST"});
+    pollTelemetry();
+}
+
+async function resetSession() {
+    lastSpoken = "";
+    await fetch("/reset_buffer", {method: "POST"});
+    pollTelemetry();
+}
+
+async function reloadModels() {
+    const r = await fetch("/reload_models", {method: "POST"});
+    const d = await r.json();
+    renderEngines(d.engines);
+}
+
+async function fsAction(action) {
+    await fetch("/fingerspell/action", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({action})
+    });
+    pollTelemetry();
+}
+
+async function enrollSign() {
+    const inp = document.getElementById("enroll-label");
+    const label = inp.value.trim();
+    if (!label) return;
+    const r = await fetch("/enroll_sign", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({label})
+    });
+    const d = await r.json();
+    if (d.status === "success") {
+        inp.value = "";
+        pollTelemetry();
+    } else {
+        alert(d.message || "Enrollment failed");
+    }
+}
+
+async function deleteSign(label) {
+    await fetch(`/enroll_sign/${encodeURIComponent(label)}`, {method: "DELETE"});
+    pollTelemetry();
+}
+
+async function analyzeVideo() {
+    const fi = document.getElementById("video-file");
+    if (!fi.files.length) return alert("Select a video file first.");
+    const fd = new FormData();
+    fd.append("video", fi.files[0]);
+    fd.append("mode", document.getElementById("video-mode").value);
+    const out = document.getElementById("video-result");
+    out.style.display = "block";
+    out.textContent = "Processing video frames through MediaPipe + SignMamba-ASL...";
+    const r = await fetch("/upload_video", {method: "POST", body: fd});
+    const d = await r.json();
+    out.textContent = JSON.stringify(d, null, 2);
+    if (d.status === "success" && d.result && d.result.english) {
+        speakEnglish(d.result.english);
+    }
+}
+
+function renderEngines(engines) {
+    if (!engines) return;
+    const g = document.getElementById("engine-grid");
+    const c = engines.continuous || {};
+    const i = engines.isolated || {};
+    const w = engines.wide_2731 || {};
+    const f = engines.fingerspell || {};
+    g.innerHTML = `
+        <div class="engine-row"><span>Continuous</span><span>${c.checkpoint || 'N/A'} (${c.vocab_size || 0} gloss)</span></div>
+        <div class="engine-row"><span>SignMamba-250</span><span>${i.loaded_250 ? (i.val_top1 + '% Top1 / 250') : 'Few-Shot Active'}</span></div>
+        <div class="engine-row"><span>ST-GCN 2,731</span><span>${w.loaded ? ('2,731 signs (' + w.reported_test_top1 + '% ASL-Citizen)') : 'Not loaded'}</span></div>
+        <div class="engine-row"><span>Fingerspell</span><span>${f.loaded ? (f.num_classes + '+JZ (' + f.val_acc + '%)') : 'Not loaded'}</span></div>
+    `;
+}
+
+async function pollTelemetry() {
+    try {
+        const r = await fetch("/stream_telemetry");
+        const s = await r.json();
+        currentMode = s.mode || currentMode;
+        updateModeButtons();
+
+        document.getElementById("cam-status").textContent = s.camera_available ? "CAM LIVE" : "NO CAM";
+        document.getElementById("cam-dot").style.background = s.camera_available ? "#10b981" : "#f59e0b";
+        document.getElementById("fps-pill").textContent = `${s.fps || 0} FPS`;
+        document.getElementById("lat-pill").textContent = `${s.latency_ms || 0} ms`;
+        document.getElementById("hud-hands").textContent = s.hands_detected ? "HANDS TRACKED" : "NO HANDS";
+        document.getElementById("hud-mood").textContent = `MOOD: ${s.mood || "STATEMENT"}`;
+
+        document.getElementById("english-out").textContent = s.english || "Waiting for ASL signing...";
+        document.getElementById("gloss-chip").textContent = `GLOSS: ${s.gloss || "STANDBY"}`;
+        document.getElementById("conf-chip").textContent = `CONF: ${Math.round((s.confidence || 0) * 100)}%`;
+        document.getElementById("source-chip").textContent = `SRC: ${s.source || "standby"}`;
+        document.getElementById("utt-chip").textContent = `FRAMES: ${s.utt_frames || 0}`;
+        document.getElementById("fs-word").textContent = s.spelled_word || "_";
+
+        const items = (s.mode === "continuous" && s.top_signs && s.top_signs.length)
+            ? s.top_signs.map(x => ({name: x.gloss, prob: x.prob}))
+            : (s.top_k || []).map(x => ({name: x.gloss || x.letter, prob: x.prob}));
+        const tk = document.getElementById("topk-list");
+        if (items.length) {
+            tk.innerHTML = items.slice(0, 5).map(x => `
+                <div class="prob-bar">
+                    <span>${x.name}</span>
+                    <div class="track"><div class="fill" style="width:${Math.round(x.prob * 100)}%"></div></div>
+                    <span>${Math.round(x.prob * 100)}%</span>
+                </div>
+            `).join("");
+        }
+
+        const cs = document.getElementById("custom-signs");
+        cs.innerHTML = (s.custom_signs || []).map(c => `
+            <span class="custom-tag">${c.display} (${c.sample_count})
+                <button onclick="deleteSign('${c.label}')">×</button>
+            </span>
+        `).join("") || `<span style="color:var(--muted); font-size:0.78rem;">No custom signs enrolled yet.</span>`;
+
+        const tx = document.getElementById("transcript-list");
+        const hist = (s.transcript_history || []).slice().reverse();
+        if (hist.length) {
+            tx.innerHTML = hist.map(h => `
+                <div class="tx-item">
+                    <div class="top"><span>${h.mode} · ${h.mood}</span><span>${h.timestamp}</span></div>
+                    <div style="margin-top:0.2rem; font-weight:600;">${h.english}</div>
+                </div>
+            `).join("");
+        }
+        renderEngines(s.engines);
+        handlePracticeTelemetry(s.practice);
+        if (s.transcript_history && s.transcript_history.length) {
+            speakEnglish(s.transcript_history[s.transcript_history.length - 1].english);
+        }
+    } catch (e) {}
+}
+
+let currentPracticeSign = "apple";
+let practiceEvaluating = false;
+let wasPracticeActive = false;
+
+async function selectPracticeSign(sign) {
+    const clean = (sign || "").trim();
+    if (!clean) return;
+    currentPracticeSign = clean;
+    document.getElementById("prac-sign-input").value = clean;
+    document.getElementById("ref-video-box").classList.remove("highlight-ref");
+    try {
+        const r = await fetch(`/ref_videos/${encodeURIComponent(clean)}`);
+        const d = await r.json();
+        document.getElementById("prac-gislr-chip").textContent = `GISLR: ${d.gislr_samples || 0}`;
+        document.getElementById("prac-wlasl-chip").textContent = `WLASL REF: ${d.video_count || 0}`;
+        document.getElementById("prac-mine-chip").textContent = `MY TAKES: ${d.custom_samples || 0}`;
+
+        const sel = document.getElementById("ref-clip-select");
+        const player = document.getElementById("ref-video-player");
+        const empty = document.getElementById("ref-video-empty");
+        if (d.clips && d.clips.length) {
+            sel.innerHTML = d.clips.map((c, idx) => `<option value="${idx}">Ref ${idx + 1}/${d.clips.length} (${c.filename})</option>`).join("");
+            player.style.display = "block";
+            empty.style.display = "none";
+            playRefClip(0);
+        } else {
+            sel.innerHTML = `<option value="">No WLASL video</option>`;
+            player.removeAttribute("src");
+            player.style.display = "none";
+            empty.style.display = "block";
+        }
+    } catch (e) {}
+}
+
+function playRefClip(idx) {
+    const player = document.getElementById("ref-video-player");
+    if (!currentPracticeSign) return;
+    player.src = `/ref_video/${encodeURIComponent(currentPracticeSign)}?idx=${idx || 0}`;
+    player.load();
+    player.play().catch(() => {});
+}
+
+function setRefSpeed(rate) {
+    document.getElementById("ref-video-player").playbackRate = rate;
+}
+
+async function startPractice() {
+    const sign = (document.getElementById("prac-sign-input").value || currentPracticeSign || "apple").trim();
+    if (!sign) return;
+    currentPracticeSign = sign;
+    practiceEvaluating = false;
+    wasPracticeActive = true;
+    document.getElementById("ref-video-box").classList.remove("highlight-ref");
+    document.getElementById("prac-progress-wrap").style.display = "block";
+    document.getElementById("prac-progress-label").textContent = `Perform '${sign}' now (2.2s)...`;
+    document.getElementById("prac-progress-fill").style.width = "5%";
+    document.getElementById("prac-result-box").className = "practice-banner";
+    document.getElementById("prac-result-box").textContent = `Recording '${sign}' from webcam...`;
+    document.getElementById("btn-save-take").style.display = "none";
+    document.getElementById("btn-retry-prac").style.display = "none";
+    const r = await fetch("/practice/start", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({target_sign: sign, duration_sec: 2.2})
+    });
+    const d = await r.json();
+    if (d.status !== "success") {
+        wasPracticeActive = false;
+        document.getElementById("prac-result-box").textContent = d.message || "Failed to start capture";
+    }
+}
+
+function handlePracticeTelemetry(p) {
+    if (!p) return;
+    if (p.active) {
+        wasPracticeActive = true;
+        const pct = Math.min(100, Math.round(((p.elapsed || 0) / (p.duration || 2.2)) * 100));
+        document.getElementById("prac-progress-wrap").style.display = "block";
+        document.getElementById("prac-progress-fill").style.width = `${pct}%`;
+        document.getElementById("prac-progress-pct").textContent = `${pct}% (${p.hand_frames || 0} hand frames)`;
+    } else if ((p.ready || wasPracticeActive) && !practiceEvaluating) {
+        wasPracticeActive = false;
+        evaluatePractice();
+    }
+}
+
+async function evaluatePractice() {
+    if (practiceEvaluating) return;
+    practiceEvaluating = true;
+    document.getElementById("prac-progress-wrap").style.display = "none";
+    try {
+        const r = await fetch("/practice/evaluate", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({target_sign: currentPracticeSign})
+        });
+        const d = await r.json();
+        const box = document.getElementById("prac-result-box");
+        const refBox = document.getElementById("ref-video-box");
+        if (d.status !== "success") {
+            box.className = "practice-banner fail";
+            box.textContent = d.message || "Evaluation failed";
+            return;
+        }
+        const res = d.result;
+        document.getElementById("btn-retry-prac").style.display = "inline-flex";
+        document.getElementById("btn-save-take").style.display = res.can_calibrate ? "inline-flex" : "none";
+        const topTxt = (res.top_k || []).slice(0, 3).map(x => `${x.gloss} (${Math.round(x.prob * 100)}%)`).join(" · ");
+        if (res.passed) {
+            box.className = "practice-banner pass";
+            refBox.classList.remove("highlight-ref");
+            box.innerHTML = `<b>✓ PASSED: ${res.target_sign.toUpperCase()}</b> (${Math.round((res.confidence || 0) * 100)}% conf)<br><span style="color:var(--muted);">${res.feedback}</span>${topTxt ? `<div class="mono" style="margin-top:0.35rem; font-size:0.72rem; color:var(--cyan);">Top: ${topTxt}</div>` : ""}`;
+            speakEnglish(res.target_sign);
+        } else {
+            box.className = "practice-banner fail";
+            refBox.classList.add("highlight-ref");
+            const player = document.getElementById("ref-video-player");
+            if (player.src) { player.currentTime = 0; player.play().catch(() => {}); }
+            box.innerHTML = `<b>✗ MISSED: Predicted "${res.predicted_gloss}"</b><br><span style="color:var(--muted);">${res.feedback}</span>${topTxt ? `<div class="mono" style="margin-top:0.35rem; font-size:0.72rem; color:var(--amber);">Model saw: ${topTxt}</div>` : ""}`;
+        }
+    } finally {
+        practiceEvaluating = false;
+    }
+}
+
+async function calibrateLastPractice() {
+    const r = await fetch("/practice/calibrate_last", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({label: currentPracticeSign})
+    });
+    const d = await r.json();
+    if (d.status === "success") {
+        document.getElementById("prac-mine-chip").textContent = `MY TAKES: ${d.enrolled.sample_count}`;
+        loadCatalog();
+        pollTelemetry();
+    } else {
+        alert(d.message || "Could not save take");
+    }
+}
+
+async function calibrateFromRef() {
+    const box = document.getElementById("prac-result-box");
+    box.className = "practice-banner";
+    box.textContent = `Extracting landmarks from WLASL reference videos for '${currentPracticeSign}'...`;
+    const r = await fetch("/calibrate_from_ref", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({sign: currentPracticeSign, max_clips: 3})
+    });
+    const d = await r.json();
+    if (d.status === "success") {
+        box.className = "practice-banner pass";
+        box.textContent = `Calibrated '${currentPracticeSign}' using ${d.calibration.enrolled_clips} reference videos (total samples saved: ${d.calibration.sample_count}). Try practicing now!`;
+        document.getElementById("prac-mine-chip").textContent = `MY TAKES: ${d.calibration.sample_count}`;
+        loadCatalog();
+        pollTelemetry();
+    } else {
+        box.className = "practice-banner fail";
+        box.textContent = d.message || "Reference calibration failed";
+    }
+}
+
+async function loadCatalog() {
+    try {
+        const q = document.getElementById("cat-search").value.trim();
+        const onlyG = document.getElementById("cat-only-gislr").checked ? "1" : "0";
+        const r = await fetch(`/catalog?q=${encodeURIComponent(q)}&only_gislr=${onlyG}&limit=250`);
+        const d = await r.json();
+        const s = d.summary || {};
+        document.getElementById("cat-totals").textContent = `${s.gislr_total_signs || 250} GISLR (${(s.gislr_total_samples || 0).toLocaleString()}) · ${s.wlasl_total_signs || 2000} WLASL (${(s.wlasl_total_videos || 0).toLocaleString()} vids)`;
+        const dl = document.getElementById("gislr-datalist");
+        if (!dl.children.length && d.items) {
+            dl.innerHTML = d.items.map(x => `<option value="${x.sign}">`).join("");
+        }
+        const list = document.getElementById("catalog-list");
+        list.innerHTML = (d.items || []).map(x => `
+            <div class="cat-row" onclick="selectPracticeSign('${x.sign.replace(/'/g, "\\'")}')">
+                <b>${x.sign}</b>
+                <span class="mono">GISLR:${x.gislr_samples}</span>
+                <span class="mono" style="color:${x.wlasl_videos ? 'var(--emerald)' : 'var(--muted)'}">VID:${x.wlasl_videos}</span>
+                <span class="mono" style="color:var(--violet)">MY:${x.custom_samples}</span>
+            </div>
+        `).join("") || `<div style="color:var(--muted); font-size:0.78rem;">No matching signs.</div>`;
+    } catch (e) {}
+}
+
+async function compareUploadedVideo() {
+    const fi = document.getElementById("video-file");
+    if (!fi.files.length) return alert("Select a video file first.");
+    const fd = new FormData();
+    fd.append("video", fi.files[0]);
+    const out = document.getElementById("video-result");
+    out.style.display = "block";
+    out.textContent = "Running head-to-head SignMambaASL250 vs Microsoft ASL-Citizen ST-GCN (2,731)...";
+    const r = await fetch("/compare_video", {method: "POST", body: fd});
+    const d = await r.json();
+    out.textContent = JSON.stringify(d, null, 2);
+}
+
+async function compareRefClip() {
+    const idx = document.getElementById("ref-clip-select").value || 0;
+    const out = document.getElementById("video-result");
+    out.style.display = "block";
+    out.textContent = `Running head-to-head comparison on '${currentPracticeSign}' ref #${Number(idx) + 1}...`;
+    const r = await fetch(`/compare_ref/${encodeURIComponent(currentPracticeSign)}?idx=${idx}`);
+    const d = await r.json();
+    if (d.status === "success") {
+        const sm = d.result.signmamba_250;
+        const sg = d.result.stgcn_2731;
+        out.textContent = JSON.stringify({
+            target_sign: d.result.target_sign,
+            signmamba_250: {pred: sm.candidate, conf: sm.confidence, source: sm.source, latency_ms: sm.latency_ms, top3: (sm.top_k || []).slice(0, 3)},
+            stgcn_2731: {pred: sg.candidate, raw: sg.raw_gloss, conf: sg.confidence, latency_ms: sg.latency_ms, top3: (sg.top_k || []).slice(0, 3)},
+        }, null, 2);
+    } else {
+        out.textContent = JSON.stringify(d, null, 2);
+    }
+}
+
+async function loadBenchmarks() {
+    try {
+        const r = await fetch("/benchmark_results");
+        const d = await r.json();
+        const rows = d.benchmarks || [];
+        document.getElementById("benchmark-table").innerHTML = `
+            <table style="width:100%; border-collapse:collapse; font-size:0.73rem; font-family:'JetBrains Mono',monospace;">
+                <thead>
+                    <tr style="color:var(--muted); text-align:left; border-bottom:1px solid var(--border);">
+                        <th style="padding:0.35rem 0.4rem;">Model / Configuration</th>
+                        <th style="padding:0.35rem 0.4rem;">Classes</th>
+                        <th style="padding:0.35rem 0.4rem;">Top-1</th>
+                        <th style="padding:0.35rem 0.4rem;">Top-5</th>
+                        <th style="padding:0.35rem 0.4rem;">CPU ms</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rows.map(row => `
+                        <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                            <td style="padding:0.35rem 0.4rem; color:var(--text);">${row.system}<div style="font-size:0.65rem; color:var(--muted);">${row.dataset}</div></td>
+                            <td style="padding:0.35rem 0.4rem;">${row.classes}</td>
+                            <td style="padding:0.35rem 0.4rem; color:var(--emerald); font-weight:700;">${row.top1}%</td>
+                            <td style="padding:0.35rem 0.4rem; color:var(--cyan);">${row.top5 !== null ? row.top5 + '%' : '—'}</td>
+                            <td style="padding:0.35rem 0.4rem;">${row.latency_ms}</td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+            </table>
+        `;
+    } catch (e) {}
+}
+
+setInterval(pollTelemetry, 350);
+pollTelemetry();
+loadCatalog();
+loadBenchmarks();
+selectPracticeSign("apple");
+</script>
+</body>
+</html>

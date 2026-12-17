@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.tmp
+*.log.tmp
+
+# On-demand cached WLASL .mp4 downloads and runtime user enrollments
+data/ref_videos/
+checkpoints/asl_custom_prototypes.json
+
+# T5 full checkpoints (>100MB GitHub limit; pull via Kaggle kernels output)
+checkpoints/phase1b_best.pt
+checkpoints/phase1c_best.pt

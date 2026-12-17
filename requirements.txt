@@ -1,0 +1,9 @@
+torch>=2.1.0
+transformers>=4.40.0
+mediapipe>=0.10.20
+opencv-python-headless>=4.9.0
+flask>=3.0.0
+numpy>=1.26.0
+scipy>=1.11.0
+pandas>=2.0.0
+pyarrow>=15.0.0

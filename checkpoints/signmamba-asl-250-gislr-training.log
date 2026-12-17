@@ -1,0 +1,82 @@
+[{"stream_name":"stdout","time":7.876484444,"data":"================================================================================\n"}
+,{"stream_name":"stdout","time":7.876537861,"data":"🚀 SignMamba-ASL 250-Class Isolated Training (Google GISLR) | cuda\n"}
+,{"stream_name":"stdout","time":7.909096605,"data":"• GPU: Tesla T4\n"}
+,{"stream_name":"stdout","time":7.909135183,"data":"================================================================================\n"}
+,{"stream_name":"stdout","time":30.86120288,"data":"• Train: (80229, 64, 66, 2) | Val (participant-disjoint): (14248, 64, 66, 2)\n"}
+,{"stream_name":"stdout","time":40.665294775,"data":"• SignMambaASL250 Params: 5,121,614\n"}
+,{"stream_name":"stdout","time":117.489990411,"data":"Ep 01/45 [72.1s RAW] | TrLoss=4.2107 | ValTop1=50.54% ValTop5=83.21%\n"}
+,{"stream_name":"stdout","time":117.529242318,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=50.54%, Top5=83.21%)\n"}
+,{"stream_name":"stdout","time":187.719391761,"data":"Ep 02/45 [70.2s EMA] | TrLoss=3.0265 | ValTop1=61.85% ValTop5=88.34%\n"}
+,{"stream_name":"stdout","time":187.758387387,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=61.85%, Top5=88.34%)\n"}
+,{"stream_name":"stdout","time":257.278898259,"data":"Ep 03/45 [69.5s EMA] | TrLoss=2.8975 | ValTop1=67.27% ValTop5=89.63%\n"}
+,{"stream_name":"stdout","time":257.316659118,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=67.27%, Top5=89.63%)\n"}
+,{"stream_name":"stdout","time":327.025044676,"data":"Ep 04/45 [69.7s EMA] | TrLoss=2.7801 | ValTop1=68.98% ValTop5=90.25%\n"}
+,{"stream_name":"stdout","time":327.062161016,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=68.98%, Top5=90.25%)\n"}
+,{"stream_name":"stdout","time":396.946667713,"data":"Ep 05/45 [69.9s EMA] | TrLoss=2.5991 | ValTop1=70.97% ValTop5=90.94%\n"}
+,{"stream_name":"stdout","time":396.983301054,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=70.97%, Top5=90.94%)\n"}
+,{"stream_name":"stdout","time":467.15834128,"data":"Ep 06/45 [70.2s EMA] | TrLoss=2.4436 | ValTop1=72.94% ValTop5=91.54%\n"}
+,{"stream_name":"stdout","time":467.197691884,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=72.94%, Top5=91.54%)\n"}
+,{"stream_name":"stdout","time":536.918273118,"data":"Ep 07/45 [69.7s EMA] | TrLoss=2.3279 | ValTop1=73.34% ValTop5=91.79%\n"}
+,{"stream_name":"stdout","time":536.954599112,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=73.34%, Top5=91.79%)\n"}
+,{"stream_name":"stdout","time":607.080610957,"data":"Ep 08/45 [70.1s EMA] | TrLoss=2.2756 | ValTop1=73.46% ValTop5=91.67%\n"}
+,{"stream_name":"stdout","time":607.119969821,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=73.46%, Top5=91.67%)\n"}
+,{"stream_name":"stdout","time":676.65758929,"data":"Ep 09/45 [69.5s EMA] | TrLoss=2.1716 | ValTop1=73.79% ValTop5=91.54%\n"}
+,{"stream_name":"stdout","time":676.695031487,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=73.79%, Top5=91.54%)\n"}
+,{"stream_name":"stdout","time":746.564438255,"data":"Ep 10/45 [69.9s EMA] | TrLoss=2.1134 | ValTop1=74.42% ValTop5=91.52%\n"}
+,{"stream_name":"stdout","time":746.601932889,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=74.42%, Top5=91.52%)\n"}
+,{"stream_name":"stdout","time":816.459666549,"data":"Ep 11/45 [69.9s EMA] | TrLoss=2.0833 | ValTop1=73.94% ValTop5=91.00%\n"}
+,{"stream_name":"stdout","time":886.574864785,"data":"Ep 12/45 [70.1s EMA] | TrLoss=1.9952 | ValTop1=74.47% ValTop5=91.11%\n"}
+,{"stream_name":"stdout","time":886.612735526,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=74.47%, Top5=91.11%)\n"}
+,{"stream_name":"stdout","time":956.810927232,"data":"Ep 13/45 [70.2s EMA] | TrLoss=1.9635 | ValTop1=74.10% ValTop5=90.88%\n"}
+,{"stream_name":"stdout","time":1026.744276734,"data":"Ep 14/45 [69.9s EMA] | TrLoss=1.9384 | ValTop1=74.31% ValTop5=91.32%\n"}
+,{"stream_name":"stdout","time":1096.841559281,"data":"Ep 15/45 [70.1s EMA] | TrLoss=1.8713 | ValTop1=74.20% ValTop5=90.61%\n"}
+,{"stream_name":"stdout","time":1166.57424788,"data":"Ep 16/45 [69.7s EMA] | TrLoss=1.8636 | ValTop1=74.19% ValTop5=90.74%\n"}
+,{"stream_name":"stdout","time":1236.704528891,"data":"Ep 17/45 [70.1s EMA] | TrLoss=1.8264 | ValTop1=73.80% ValTop5=90.22%\n"}
+,{"stream_name":"stdout","time":1306.457913566,"data":"Ep 18/45 [69.8s EMA] | TrLoss=1.7633 | ValTop1=73.69% ValTop5=89.86%\n"}
+,{"stream_name":"stdout","time":1376.435652231,"data":"Ep 19/45 [70.0s RAW] | TrLoss=1.7883 | ValTop1=73.81% ValTop5=91.25%\n"}
+,{"stream_name":"stdout","time":1446.145321093,"data":"Ep 20/45 [69.7s RAW] | TrLoss=1.7077 | ValTop1=73.65% ValTop5=90.85%\n"}
+,{"stream_name":"stdout","time":1515.818443205,"data":"Ep 21/45 [69.7s EMA] | TrLoss=1.7191 | ValTop1=73.58% ValTop5=89.72%\n"}
+,{"stream_name":"stdout","time":1585.529180071,"data":"Ep 22/45 [69.7s RAW] | TrLoss=1.7092 | ValTop1=73.69% ValTop5=90.39%\n"}
+,{"stream_name":"stdout","time":1655.350045208,"data":"Ep 23/45 [69.8s RAW] | TrLoss=1.7186 | ValTop1=74.78% ValTop5=90.87%\n"}
+,{"stream_name":"stdout","time":1655.387953353,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=74.78%, Top5=90.87%)\n"}
+,{"stream_name":"stdout","time":1725.4051221,"data":"Ep 24/45 [70.0s RAW] | TrLoss=1.6759 | ValTop1=74.17% ValTop5=90.57%\n"}
+,{"stream_name":"stdout","time":1795.544014998,"data":"Ep 25/45 [70.1s RAW] | TrLoss=1.6131 | ValTop1=73.42% ValTop5=90.25%\n"}
+,{"stream_name":"stdout","time":1865.393442134,"data":"Ep 26/45 [69.8s RAW] | TrLoss=1.6848 | ValTop1=74.76% ValTop5=90.50%\n"}
+,{"stream_name":"stdout","time":1935.612900071,"data":"Ep 27/45 [70.2s RAW] | TrLoss=1.5923 | ValTop1=73.76% ValTop5=90.15%\n"}
+,{"stream_name":"stdout","time":2005.487511,"data":"Ep 28/45 [69.9s RAW] | TrLoss=1.5839 | ValTop1=74.56% ValTop5=90.18%\n"}
+,{"stream_name":"stdout","time":2075.853183002,"data":"Ep 29/45 [70.4s RAW] | TrLoss=1.5761 | ValTop1=74.78% ValTop5=90.54%\n"}
+,{"stream_name":"stdout","time":2145.802954453,"data":"Ep 30/45 [69.9s RAW] | TrLoss=1.5520 | ValTop1=75.20% ValTop5=90.26%\n"}
+,{"stream_name":"stdout","time":2145.841378941,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=75.20%, Top5=90.26%)\n"}
+,{"stream_name":"stdout","time":2215.703672784,"data":"Ep 31/45 [69.9s RAW] | TrLoss=1.5673 | ValTop1=75.27% ValTop5=90.50%\n"}
+,{"stream_name":"stdout","time":2215.743496104,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=75.27%, Top5=90.50%)\n"}
+,{"stream_name":"stdout","time":2285.380215452,"data":"Ep 32/45 [69.6s RAW] | TrLoss=1.5542 | ValTop1=74.80% ValTop5=90.25%\n"}
+,{"stream_name":"stdout","time":2355.167053496,"data":"Ep 33/45 [69.8s RAW] | TrLoss=1.5248 | ValTop1=75.42% ValTop5=90.24%\n"}
+,{"stream_name":"stdout","time":2355.206117902,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=75.42%, Top5=90.24%)\n"}
+,{"stream_name":"stdout","time":2425.259427379,"data":"Ep 34/45 [70.1s RAW] | TrLoss=1.5510 | ValTop1=75.11% ValTop5=90.54%\n"}
+,{"stream_name":"stdout","time":2495.212712332,"data":"Ep 35/45 [70.0s RAW] | TrLoss=1.5239 | ValTop1=75.84% ValTop5=90.69%\n"}
+,{"stream_name":"stdout","time":2495.250193091,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=75.84%, Top5=90.69%)\n"}
+,{"stream_name":"stdout","time":2565.462152349,"data":"Ep 36/45 [70.2s RAW] | TrLoss=1.5340 | ValTop1=75.69% ValTop5=90.64%\n"}
+,{"stream_name":"stdout","time":2635.372432783,"data":"Ep 37/45 [69.9s RAW] | TrLoss=1.5530 | ValTop1=75.57% ValTop5=90.64%\n"}
+,{"stream_name":"stdout","time":2705.467628883,"data":"Ep 38/45 [70.1s RAW] | TrLoss=1.5127 | ValTop1=75.84% ValTop5=90.79%\n"}
+,{"stream_name":"stdout","time":2775.40942414,"data":"Ep 39/45 [69.9s RAW] | TrLoss=1.5171 | ValTop1=76.09% ValTop5=90.91%\n"}
+,{"stream_name":"stdout","time":2775.447660681,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=76.09%, Top5=90.91%)\n"}
+,{"stream_name":"stdout","time":2845.157703712,"data":"Ep 40/45 [69.7s RAW] | TrLoss=1.4852 | ValTop1=76.15% ValTop5=90.85%\n"}
+,{"stream_name":"stdout","time":2845.195562249,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=76.15%, Top5=90.85%)\n"}
+,{"stream_name":"stdout","time":2914.715596156,"data":"Ep 41/45 [69.5s RAW] | TrLoss=1.5018 | ValTop1=76.02% ValTop5=90.95%\n"}
+,{"stream_name":"stdout","time":2984.50069244,"data":"Ep 42/45 [69.8s RAW] | TrLoss=1.5075 | ValTop1=76.17% ValTop5=90.91%\n"}
+,{"stream_name":"stdout","time":2984.538295456,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=76.17%, Top5=90.91%)\n"}
+,{"stream_name":"stdout","time":3054.523050763,"data":"Ep 43/45 [70.0s RAW] | TrLoss=1.4994 | ValTop1=76.28% ValTop5=90.93%\n"}
+,{"stream_name":"stdout","time":3054.560722883,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=76.28%, Top5=90.93%)\n"}
+,{"stream_name":"stdout","time":3124.446923791,"data":"Ep 44/45 [69.9s RAW] | TrLoss=1.5332 | ValTop1=76.29% ValTop5=91.02%\n"}
+,{"stream_name":"stdout","time":3124.485710429,"data":"   ★ Saved best GISLR-250 checkpoint (Top1=76.29%, Top5=91.02%)\n"}
+,{"stream_name":"stdout","time":3194.25431993,"data":"Ep 45/45 [69.8s RAW] | TrLoss=1.5080 | ValTop1=76.17% ValTop5=91.00%\n"}
+,{"stream_name":"stdout","time":3194.255321365,"data":"================================================================================\n"}
+,{"stream_name":"stdout","time":3194.255343915,"data":"🏆 COMPLETE | Best Val Top-1: 76.29% | Best Val Top-5: 91.79% (Epoch 44)\n"}
+,{"stream_name":"stdout","time":3194.255352381,"data":"================================================================================\n"}
+,{"stream_name":"stderr","time":3200.3061802,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3200.306202025,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3200.529911768,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3200.529969101,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3201.356218911,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3202.444794127,"data":"[NbConvertApp] Writing 450965 bytes to __results__.html\n"}
+]
