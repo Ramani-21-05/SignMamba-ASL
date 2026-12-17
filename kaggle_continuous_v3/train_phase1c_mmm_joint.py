@@ -22,6 +22,7 @@ import random
 import re
 import tarfile
 import time
+from typing import Optional
 import urllib.request
 
 import numpy as np

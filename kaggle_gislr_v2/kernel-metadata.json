@@ -1,0 +1,16 @@
+{
+  "id": "ramanip/signmamba-asl-250-v2-gislr-training",
+  "title": "SignMamba ASL 250 v2 GISLR Training",
+  "code_file": "train_gislr250_v2.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_gpu": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "markwijkhuizen/gislr-dataset-public",
+    "dschettler8845/gislr-extended-train-dataframe"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
